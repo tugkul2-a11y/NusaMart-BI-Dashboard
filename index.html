@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NusaMart BI Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1220;
+    --panel:#0F1830;
+    --card:#131C2E;
+    --card-hi:#172238;
+    --line:#1F2B42;
+    --line-soft:#172238;
+    --text:#E8EDF5;
+    --text-dim:#9AA8C2;
+    --text-mute:#5C6B89;
+    --amber:#F2B33D;
+    --amber-dim:#7A5A1F;
+    --teal:#2DD4BF;
+    --teal-dim:#155C53;
+    --red:#F25C54;
+    --red-dim:#6B2B27;
+    --blue:#5B8DEF;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .num{font-family:'JetBrains Mono',monospace; font-feature-settings:"tnum"; letter-spacing:-0.02em;}
+  .disp{font-family:'Space Grotesk',sans-serif;}
+
+  /* ===== App shell ===== */
+  .shell{display:flex; min-height:100vh;}
+
+  /* Rail */
+  .rail{
+    width:72px; flex:none;
+    background:var(--panel);
+    border-right:1px solid var(--line);
+    display:flex; flex-direction:column; align-items:center;
+    padding:20px 0; gap:28px;
+  }
+  .rail-logo{width:34px; height:34px; flex:none;}
+  .rail-nav{display:flex; flex-direction:column; gap:6px; margin-top:8px;}
+  .rail-btn{
+    width:44px; height:44px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-mute); cursor:pointer; border:1px solid transparent;
+    transition:background .15s, color .15s;
+  }
+  .rail-btn i{font-size:20px;}
+  .rail-btn:hover{background:var(--card); color:var(--text-dim);}
+  .rail-btn.active{background:rgba(242,179,61,0.12); color:var(--amber); border-color:rgba(242,179,61,0.35);}
+  .rail-bottom{margin-top:auto; color:var(--text-mute); font-size:10px; text-align:center; line-height:1.4;}
+
+  /* Main */
+  .main{flex:1; min-width:0; display:flex; flex-direction:column;}
+
+  /* Topbar */
+  .topbar{
+    height:64px; flex:none;
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 28px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.015), transparent);
+  }
+  .topbar-left{display:flex; align-items:center; gap:14px;}
+  .brand-mark{font-family:'Space Grotesk'; font-weight:700; font-size:17px; letter-spacing:-0.01em;}
+  .brand-mark span{color:var(--amber);}
+  .topbar-tag{
+    font-size:11px; color:var(--text-mute); border:1px solid var(--line);
+    padding:3px 8px; border-radius:6px; text-transform:uppercase; letter-spacing:.06em;
+  }
+  .topbar-right{display:flex; align-items:center; gap:18px;}
+  .live-dot{
+    display:flex; align-items:center; gap:7px; font-size:12px; color:var(--teal);
+  }
+  .live-dot .dot{width:7px; height:7px; border-radius:50%; background:var(--teal); animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(45,212,191,.55);} 70%{box-shadow:0 0 0 6px rgba(45,212,191,0);} 100%{box-shadow:0 0 0 0 rgba(45,212,191,0);}}
+  .clock{font-family:'JetBrains Mono'; font-size:12px; color:var(--text-dim);}
+  .avatar{
+    width:30px; height:30px; border-radius:50%;
+    background:linear-gradient(135deg, var(--amber), #B97E1A);
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:700; color:#1A1206; font-family:'Space Grotesk';
+  }
+
+  /* Tabs (the 3 BI levels from the paper section 3.5.2) */
+  .tabbar{
+    display:flex; gap:4px; padding:14px 28px 0; border-bottom:1px solid var(--line);
+    background:var(--bg);
+  }
+  .tab{
+    font-family:'Space Grotesk'; font-size:13.5px; font-weight:600;
+    color:var(--text-mute); padding:10px 16px 14px; cursor:pointer;
+    border-bottom:2px solid transparent; display:flex; align-items:center; gap:8px;
+    transition:color .15s, border-color .15s;
+  }
+  .tab i{font-size:16px;}
+  .tab:hover{color:var(--text-dim);}
+  .tab.active{color:var(--amber); border-color:var(--amber);}
+  .tab .tab-sub{font-family:'Inter'; font-weight:400; font-size:11px; color:var(--text-mute);}
+
+  .view{display:none; padding:24px 28px 40px;}
+  .view.active{display:block;}
+
+  /* Section heading inside a view */
+  .sec-head{display:flex; align-items:baseline; justify-content:space-between; margin:28px 0 14px;}
+  .sec-head:first-child{margin-top:0;}
+  .sec-title{font-family:'Space Grotesk'; font-size:14px; font-weight:600; color:var(--text); display:flex; align-items:center; gap:8px;}
+  .sec-title i{font-size:15px; color:var(--amber);}
+  .sec-note{font-size:11.5px; color:var(--text-mute);}
+
+  /* Grid utilities */
+  .grid{display:grid; gap:14px;}
+  .g4{grid-template-columns:repeat(4, 1fr);}
+  .g3{grid-template-columns:repeat(3, 1fr);}
+  .g2{grid-template-columns:repeat(2, 1fr);}
+  .g-2-1{grid-template-columns:2fr 1fr;}
+  .g-1-2{grid-template-columns:1fr 2fr;}
+
+  /* Card */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 18px;
+  }
+  .card-h{
+    display:flex; align-items:center; justify-content:between; gap:10px;
+    margin-bottom:12px;
+  }
+  .card-title{font-size:12px; font-weight:600; color:var(--text-dim); text-transform:uppercase; letter-spacing:.05em; display:flex; align-items:center; gap:6px;}
+  .card-title i{font-size:14px; color:var(--text-mute);}
+
+  /* KPI tile */
+  .kpi{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 18px;
+    position:relative;
+    overflow:hidden;
+  }
+  .kpi-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .kpi-label{font-size:11.5px; color:var(--text-mute); text-transform:uppercase; letter-spacing:.06em; font-weight:600;}
+  .kpi-icon{width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:14px;}
+  .kpi-val{font-size:26px; font-weight:600; line-height:1; margin-bottom:6px;}
+  .kpi-delta{font-size:12px; display:flex; align-items:center; gap:4px;}
+  .kpi-delta.up{color:var(--teal);}
+  .kpi-delta.down{color:var(--red);}
+  .kpi-spark{height:36px; margin-top:10px;}
+
+  .badge{
+    font-size:10.5px; font-weight:600; padding:2px 8px; border-radius:5px;
+    text-transform:uppercase; letter-spacing:.04em;
+  }
+  .badge.amber{background:rgba(242,179,61,.14); color:var(--amber);}
+  .badge.teal{background:rgba(45,212,191,.14); color:var(--teal);}
+  .badge.red{background:rgba(242,92,84,.14); color:var(--red);}
+  .badge.blue{background:rgba(91,141,239,.14); color:var(--blue);}
+
+  table{width:100%; border-collapse:collapse; font-size:12.5px;}
+  th{
+    text-align:left; font-weight:600; color:var(--text-mute); font-size:11px;
+    text-transform:uppercase; letter-spacing:.04em; padding:0 10px 8px; border-bottom:1px solid var(--line);
+  }
+  td{padding:9px 10px; border-bottom:1px solid var(--line-soft); color:var(--text-dim);}
+  tr:last-child td{border-bottom:none;}
+  td.strong{color:var(--text); font-weight:500;}
+  td.num,th.num{text-align:right; font-family:'JetBrains Mono';}
+
+  .bar-row{display:flex; align-items:center; gap:10px; padding:8px 0;}
+  .bar-row .bl{width:120px; font-size:12px; color:var(--text-dim); flex:none;}
+  .bar-track{flex:1; height:8px; background:var(--line-soft); border-radius:4px; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:4px;}
+  .bar-val{width:54px; text-align:right; font-family:'JetBrains Mono'; font-size:12px; color:var(--text);}
+
+  .ticker-wrap{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    overflow:hidden; position:relative;
+  }
+  .ticker-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 16px; border-bottom:1px solid var(--line);
+  }
+  .ticker-body{height:248px; overflow:hidden; position:relative;}
+  .ticker-row{
+    display:flex; align-items:center; gap:12px; padding:9px 16px;
+    border-bottom:1px solid var(--line-soft); font-size:12.5px;
+    animation:slideIn .4s ease;
+  }
+  @keyframes slideIn{from{opacity:0; transform:translateY(-6px);} to{opacity:1; transform:translateY(0);}}
+  .t-id{font-family:'JetBrains Mono'; color:var(--text-mute); width:78px; flex:none;}
+  .t-city{width:96px; flex:none; color:var(--text-dim);}
+  .t-cat{flex:1; color:var(--text-dim);}
+  .t-amt{font-family:'JetBrains Mono'; font-weight:600; width:92px; text-align:right; flex:none;}
+  .t-flag{width:70px; flex:none; text-align:right;}
+
+  .pill-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .pill{
+    border:1px solid var(--line); border-radius:7px; padding:8px 12px;
+    font-size:12px; color:var(--text-dim); display:flex; align-items:center; gap:8px;
+  }
+  .pill .dotc{width:7px; height:7px; border-radius:50%;}
+
+  .footnote{font-size:11px; color:var(--text-mute); margin-top:18px; line-height:1.6; border-top:1px solid var(--line); padding-top:14px;}
+
+  ::-webkit-scrollbar{width:8px; height:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px;}
+
+  @media (max-width:1100px){
+    .g4{grid-template-columns:repeat(2,1fr);}
+    .g3{grid-template-columns:repeat(2,1fr);}
+    .g-2-1, .g-1-2{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ============ RAIL ============ -->
+  <div class="rail">
+    <svg class="rail-logo" viewBox="0 0 305 330" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M152 8 L290 90 L290 130 L152 48 L14 130 L14 90 Z" fill="#F2C341"/>
+      <path d="M152 70 L270 150 C270 150 270 175 270 190 L152 110 L34 190 C34 175 34 150 34 150 Z" fill="#1B3A5C"/>
+      <path d="M152 145 L255 215 C255 230 252 248 245 262 L152 198 L59 262 C52 248 49 230 49 215 Z" fill="#1B3A5C"/>
+      <path d="M70 240 C90 270 120 288 152 288 C184 288 214 270 234 240 C224 252 200 268 178 268 C178 280 166 290 152 290 C138 290 126 280 126 268 C104 268 80 252 70 240 Z" fill="#1B3A5C"/>
+    </svg>
+    <div class="rail-nav">
+      <div class="rail-btn active" title="Dashboard"><i class="ti ti-layout-dashboard"></i></div>
+      <div class="rail-btn" title="Penjualan"><i class="ti ti-shopping-cart"></i></div>
+      <div class="rail-btn" title="Pelanggan"><i class="ti ti-users"></i></div>
+      <div class="rail-btn" title="Gudang Data"><i class="ti ti-database"></i></div>
+      <div class="rail-btn" title="Kepatuhan"><i class="ti ti-shield-check"></i></div>
+      <div class="rail-btn" title="Pengaturan"><i class="ti ti-settings"></i></div>
+    </div>
+    <div class="rail-bottom">UNSIA<br>MJ808</div>
+  </div>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark">Nusa<span>Mart</span> BI</div>
+        <div class="topbar-tag">Command Center</div>
+      </div>
+      <div class="topbar-right">
+        <div class="live-dot"><span class="dot"></span>Data live</div>
+        <div class="clock" id="clockOut">--:--:--</div>
+        <div class="avatar">MI</div>
+      </div>
+    </div>
+
+    <div class="tabbar" id="tabbar">
+      <div class="tab active" data-view="exec"><i class="ti ti-chart-line"></i>Eksekutif<span class="tab-sub">&nbsp;· strategis</span></div>
+      <div class="tab" data-view="tactical"><i class="ti ti-target-arrow"></i>Taktis<span class="tab-sub">&nbsp;· pemasaran</span></div>
+      <div class="tab" data-view="ops"><i class="ti ti-activity-heartbeat"></i>Operasional<span class="tab-sub">&nbsp;· real-time</span></div>
+    </div>
+
+    <div class="view active" id="view-exec">
+
+  <div class="sec-head">
+    <div class="sec-title"><i class="ti ti-chart-line"></i>Ringkasan kinerja — Juni 2026</div>
+    <div class="sec-note">Diperbarui setiap akhir hari kerja · Balanced Scorecard, perspektif keuangan &amp; pelanggan</div>
+  </div>
+
+  <div class="grid g4">
+    <div class="kpi">
+      <div class="kpi-top">
+        <span class="kpi-label">Gross merchandise value</span>
+        <span class="kpi-icon" style="background:rgba(242,179,61,.14); color:var(--amber);"><i class="ti ti-currency-dollar"></i></span>
+      </div>
+      <div class="kpi-val num">Rp 487,2 M</div>
+      <div class="kpi-delta up"><i class="ti ti-arrow-up-right"></i>+12,4% vs bulan lalu</div>
+      <div class="kpi-spark" id="sparkGmv"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top">
+        <span class="kpi-label">Conversion rate</span>
+        <span class="kpi-icon" style="background:rgba(45,212,191,.14); color:var(--teal);"><i class="ti ti-percentage"></i></span>
+      </div>
+      <div class="kpi-val num">3,84%</div>
+      <div class="kpi-delta up"><i class="ti ti-arrow-up-right"></i>+0,3 pp vs bulan lalu</div>
+      <div class="kpi-spark" id="sparkConv"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top">
+        <span class="kpi-label">Customer lifetime value</span>
+        <span class="kpi-icon" style="background:rgba(91,141,239,.14); color:var(--blue);"><i class="ti ti-heart-handshake"></i></span>
+      </div>
+      <div class="kpi-val num">Rp 1,92 Jt</div>
+      <div class="kpi-delta up"><i class="ti ti-arrow-up-right"></i>+4,1% vs bulan lalu</div>
+      <div class="kpi-spark" id="sparkClv"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top">
+        <span class="kpi-label">Churn rate</span>
+        <span class="kpi-icon" style="background:rgba(242,92,84,.14); color:var(--red);"><i class="ti ti-user-x"></i></span>
+      </div>
+      <div class="kpi-val num">2,1%</div>
+      <div class="kpi-delta down"><i class="ti ti-arrow-down-right"></i>-0,4 pp vs bulan lalu</div>
+      <div class="kpi-spark" id="sparkChurn"></div>
+    </div>
+  </div>
+
+  <div class="grid g-2-1" style="margin-top:14px;">
+    <div class="card">
+      <div class="card-h"><span class="card-title"><i class="ti ti-chart-area-line"></i>Tren GMV 12 bulan terakhir</span></div>
+      <div style="height:230px; position:relative;" id="gmvTrend" role="img" aria-label="Tren GMV bulanan dari Juli 2025 hingga Juni 2026, menunjukkan pertumbuhan dari Rp 312 miliar ke Rp 487 miliar"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="card-title"><i class="ti ti-target"></i>Balanced scorecard</span></div>
+      <div class="bar-row"><span class="bl">Keuangan</span><div class="bar-track"><div class="bar-fill" style="width:91%; background:var(--amber);"></div></div><span class="bar-val">91/100</span></div>
+      <div class="bar-row"><span class="bl">Pelanggan</span><div class="bar-track"><div class="bar-fill" style="width:84%; background:var(--teal);"></div></div><span class="bar-val">84/100</span></div>
+      <div class="bar-row"><span class="bl">Proses internal</span><div class="bar-track"><div class="bar-fill" style="width:77%; background:var(--blue);"></div></div><span class="bar-val">77/100</span></div>
+      <div class="bar-row"><span class="bl">Pembelajaran</span><div class="bar-track"><div class="bar-fill" style="width:68%; background:#8B7FD1;"></div></div><span class="bar-val">68/100</span></div>
+      <div class="footnote">Sesuai kerangka Kaplan &amp; Norton — diintegrasikan dengan sistem BI NusaMart untuk evaluasi triwulanan (Bab 3.6).</div>
+    </div>
+  </div>
+
+  <div class="sec-head">
+    <div class="sec-title"><i class="ti ti-map-pin"></i>Distribusi GMV per wilayah operasi</div>
+    <div class="sec-note">Arsitektur multi-region · lokalisasi data sesuai negara operasi (Bab 3.7)</div>
+  </div>
+  <div class="grid g-1-2">
+    <div class="card">
+      <div class="card-h"><span class="card-title"><i class="ti ti-world"></i>Kontribusi GMV</span></div>
+      <div class="bar-row"><span class="bl">Indonesia</span><div class="bar-track"><div class="bar-fill" style="width:100%; background:var(--amber);"></div></div><span class="bar-val">62%</span></div>
+      <div class="bar-row"><span class="bl">Malaysia</span><div class="bar-track"><div class="bar-fill" style="width:35%; background:var(--teal);"></div></div><span class="bar-val">18%</span></div>
+      <div class="bar-row"><span class="bl">Filipina</span><div class="bar-track"><div class="bar-fill" style="width:22%; background:var(--blue);"></div></div><span class="bar-val">12%</span></div>
+      <div class="bar-row"><span class="bl">Vietnam</span><div class="bar-track"><div class="bar-fill" style="width:14%; background:#8B7FD1;"></div></div><span class="bar-val">8%</span></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="card-title"><i class="ti ti-trophy"></i>Kategori produk terlaris bulan ini</span></div>
+      <table>
+        <thead><tr><th>Kategori</th><th class="num">GMV (Rp Jt)</th><th class="num">Unit terjual</th><th class="num">Δ MoM</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">Elektronik &amp; gadget</td><td class="num">128.400</td><td class="num">41.200</td><td class="num" style="color:var(--teal)">+9,2%</td></tr>
+          <tr><td class="strong">Fesyen &amp; aksesori</td><td class="num">96.700</td><td class="num">187.500</td><td class="num" style="color:var(--teal)">+14,8%</td></tr>
+          <tr><td class="strong">Kebutuhan rumah tangga</td><td class="num">74.300</td><td class="num">152.900</td><td class="num" style="color:var(--teal)">+6,1%</td></tr>
+          <tr><td class="strong">Kesehatan &amp; kecantikan</td><td class="num">61.900</td><td class="num">98.300</td><td class="num" style="color:var(--red)">-2,3%</td></tr>
+          <tr><td class="strong">Makanan &amp; minuman</td><td class="num">45.100</td><td class="num">211.700</td><td class="num" style="color:var(--teal)">+21,5%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footnote">
+    Dasbor eksekutif — dipantau manajemen puncak untuk perencanaan jangka panjang, sesuai level penerapan strategis BI (makalah Bab 3.1.2). Sumber data: gudang data terkonsolidasi (skema bintang) hasil ETL dari sistem transaksi, CRM, dan log aplikasi NusaMart.
+  </div>
+
+</div>
+
+<div class="view" id="view-tactical">
+
+  <div class="sec-head">
+    <div class="sec-title"><i class="ti ti-target-arrow"></i>Efektivitas kampanye pemasaran — Juni 2026</div>
+    <div class="sec-note">Dipantau manajemen menengah untuk alokasi anggaran &amp; kapasitas (Bab 3.1.2)</div>
+  </div>
+
+  <div class="grid g4">
+    <div class="kpi">
+      <div class="kpi-top"><span class="kpi-label">Customer acquisition cost</span><span class="kpi-icon" style="background:rgba(91,141,239,.14); color:var(--blue);"><i class="ti ti-user-plus"></i></span></div>
+      <div class="kpi-val num">Rp 38.500</div>
+      <div class="kpi-delta up"><i class="ti ti-arrow-down-right"></i>-6,2% (lebih efisien)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span class="kpi-label">Return on ad spend</span><span class="kpi-icon" style="background:rgba(242,179,61,.14); color:var(--amber);"><i class="ti ti-rosette-discount"></i></span></div>
+      <div class="kpi-val num">4,9x</div>
+      <div class="kpi-delta up"><i class="ti ti-arrow-up-right"></i>+0,6x vs target 4,3x</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span class="kpi-label">Net promoter score</span><span class="kpi-icon" style="background:rgba(45,212,191,.14); color:var(--teal);"><i class="ti ti-mood-smile"></i></span></div>
+      <div class="kpi-val num">+58</div>
+      <div class="kpi-delta up"><i class="ti ti-arrow-up-right"></i>+3 poin vs bulan lalu</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span class="kpi-label">Budget terserap</span><span class="kpi-icon" style="background:rgba(139,127,209,.14); color:#8B7FD1;"><i class="ti ti-wallet"></i></span></div>
+      <div class="kpi-val num">78,4%</div>
+      <div class="kpi-delta" style="color:var(--text-dim)"><i class="ti ti-calendar"></i>dari pagu kuartal II</div>
+    </div>
+  </div>
+
+  <div class="grid g-2-1" style="margin-top:14px;">
+    <div class="card">
+      <div class="card-h"><span class="card-title"><i class="ti ti-speakerphone"></i>ROAS per kanal pemasaran digital</span></div>
+      <div style="height:230px; position:relative;" id="roasChart" role="img" aria-label="Perbandingan ROAS lima kanal pemasaran: paid search 6.1x, marketplace ads 5.4x, social ads 4.6x, affiliate 4.0x, email 3.2x"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="card-title"><i class="ti ti-users-group"></i>Segmentasi pelanggan</span></div>
+      <div style="height:196px; position:relative;" id="segDonut" role="img" aria-label="Segmentasi pelanggan: pelanggan setia 34 persen, reguler 41 persen, baru 18 persen, berisiko churn 7 persen"></div>
+      <div id="segLegend" style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:6px; font-size:11.5px; color:var(--text-dim);"></div>
+      <div class="footnote" style="margin-top:8px;">Berdasarkan customer lifetime value &amp; skor risiko churn — input untuk strategi retensi (Bab 3.1.3.c).</div>
+    </div>
+  </div>
+
+  <div class="sec-head">
+    <div class="sec-title"><i class="ti ti-filter"></i>Funnel konversi pelanggan</div>
+    <div class="sec-note">Identifikasi titik kebocoran (drop-off) pada customer journey (Bab 3.5.4)</div>
+  </div>
+
+  <div class="grid g-1-2">
+    <div class="card">
+      <div class="card-h"><span class="card-title"><i class="ti ti-filter"></i>Tahapan funnel</span></div>
+      <div class="bar-row"><span class="bl">Kunjungan</span><div class="bar-track"><div class="bar-fill" style="width:100%; background:var(--amber);"></div></div><span class="bar-val">2,4 Jt</span></div>
+      <div class="bar-row"><span class="bl">Lihat produk</span><div class="bar-track"><div class="bar-fill" style="width:68%; background:var(--amber);"></div></div><span class="bar-val">1,6 Jt</span></div>
+      <div class="bar-row"><span class="bl">Tambah keranjang</span><div class="bar-track"><div class="bar-fill" style="width:31%; background:var(--teal);"></div></div><span class="bar-val">745rb</span></div>
+      <div class="bar-row"><span class="bl">Checkout dimulai</span><div class="bar-track"><div class="bar-fill" style="width:18%; background:var(--teal);"></div></div><span class="bar-val">432rb</span></div>
+      <div class="bar-row"><span class="bl">Pembayaran selesai</span><div class="bar-track"><div class="bar-fill" style="width:9%; background:var(--blue);"></div></div><span class="bar-val">92rb</span></div>
+      <div class="footnote">Drop-off terbesar terjadi antara "tambah keranjang" → "checkout dimulai" (-42%) — kandidat utama untuk perbaikan UX &amp; insentif ongkir.</div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="card-title"><i class="ti ti-building-store"></i>Kinerja mitra penjual teratas</span></div>
+      <table>
+        <thead><tr><th>Mitra penjual</th><th class="num">Rating</th><th class="num">Ketepatan kirim</th><th class="num">Retur</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">TokoMaju Elektronik</td><td class="num">4,9</td><td class="num" style="color:var(--teal)">98,2%</td><td class="num">1,1%</td></tr>
+          <tr><td class="strong">Berkah Fashion ID</td><td class="num">4,8</td><td class="num" style="color:var(--teal)">96,7%</td><td class="num">2,4%</td></tr>
+          <tr><td class="strong">RumahKu Living</td><td class="num">4,7</td><td class="num" style="color:var(--teal)">95,9%</td><td class="num">1,8%</td></tr>
+          <tr><td class="strong">SehatCantik Official</td><td class="num">4,5</td><td class="num" style="color:var(--amber)">91,3%</td><td class="num">3,6%</td></tr>
+          <tr><td class="strong">SnackHouse Nusantara</td><td class="num">4,6</td><td class="num" style="color:var(--teal)">97,1%</td><td class="num">0,9%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footnote">
+    Dasbor taktis — mendukung perencanaan operasional jangka menengah, seperti alokasi anggaran pemasaran (Bab 3.1.2 &amp; 3.6.4). Data ditarik melalui OLAP roll-up harian dari fact table transaksi dan tabel dimensi kampanye.
+  </div>
+
+</div>
+
+<div class="view" id="view-ops">
+
+  <div class="sec-head">
+    <div class="sec-title"><i class="ti ti-activity-heartbeat"></i>Pemantauan operasional — hari ini, real-time</div>
+    <div class="sec-note">Dipantau tim operasional, diperbarui tiap beberapa detik (Bab 3.1.2 &amp; 3.5.2)</div>
+  </div>
+
+  <div class="grid g4">
+    <div class="kpi">
+      <div class="kpi-top"><span class="kpi-label">Pesanan hari ini</span><span class="kpi-icon" style="background:rgba(242,179,61,.14); color:var(--amber);"><i class="ti ti-package"></i></span></div>
+      <div class="kpi-val num" id="kpiOrders">18.402</div>
+      <div class="kpi-delta up"><i class="ti ti-arrow-up-right"></i>+1.240 / jam terakhir</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span class="kpi-label">Status server checkout</span><span class="kpi-icon" style="background:rgba(45,212,191,.14); color:var(--teal);"><i class="ti ti-server-2"></i></span></div>
+      <div class="kpi-val num" style="color:var(--teal)">Normal</div>
+      <div class="kpi-delta" style="color:var(--text-dim)"><i class="ti ti-clock"></i>latensi rata-rata 184 ms</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span class="kpi-label">Transaksi terindikasi fraud</span><span class="kpi-icon" style="background:rgba(242,92,84,.14); color:var(--red);"><i class="ti ti-alert-triangle"></i></span></div>
+      <div class="kpi-val num" id="kpiFraud" style="color:var(--red)">7</div>
+      <div class="kpi-delta down"><i class="ti ti-shield-check"></i>diblokir otomatis sebelum settle</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span class="kpi-label">Rata-rata waktu respons CS</span><span class="kpi-icon" style="background:rgba(91,141,239,.14); color:var(--blue);"><i class="ti ti-headset"></i></span></div>
+      <div class="kpi-val num">2m 14d</div>
+      <div class="kpi-delta up"><i class="ti ti-arrow-down-right"></i>-18d vs target SLA</div>
+    </div>
+  </div>
+
+  <div class="grid g-2-1" style="margin-top:14px;">
+
+    <div class="ticker-wrap">
+      <div class="ticker-head">
+        <span class="card-title"><i class="ti ti-receipt"></i>Aliran transaksi langsung</span>
+        <span class="badge teal">Live</span>
+      </div>
+      <div class="ticker-body" id="tickerBody"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><span class="card-title"><i class="ti ti-map-2"></i>Pesanan per kota (1 jam terakhir)</span></div>
+      <div class="bar-row"><span class="bl">Jakarta</span><div class="bar-track"><div class="bar-fill" style="width:100%; background:var(--amber);"></div></div><span class="bar-val">412</span></div>
+      <div class="bar-row"><span class="bl">Surabaya</span><div class="bar-track"><div class="bar-fill" style="width:61%; background:var(--amber);"></div></div><span class="bar-val">251</span></div>
+      <div class="bar-row"><span class="bl">Bandung</span><div class="bar-track"><div class="bar-fill" style="width:54%; background:var(--amber);"></div></div><span class="bar-val">223</span></div>
+      <div class="bar-row"><span class="bl">Medan</span><div class="bar-track"><div class="bar-fill" style="width:38%; background:var(--teal);"></div></div><span class="bar-val">157</span></div>
+      <div class="bar-row"><span class="bl">Makassar</span><div class="bar-track"><div class="bar-fill" style="width:29%; background:var(--teal);"></div></div><span class="bar-val">119</span></div>
+      <div class="bar-row"><span class="bl">Denpasar</span><div class="bar-track"><div class="bar-fill" style="width:21%; background:var(--blue);"></div></div><span class="bar-val">86</span></div>
+    </div>
+  </div>
+
+  <div class="sec-head">
+    <div class="sec-title"><i class="ti ti-shield-lock"></i>Deteksi anomali &amp; kepatuhan data</div>
+    <div class="sec-note">Algoritma analitis real-time + prinsip privacy by design sesuai UU PDP (Bab 3.3 &amp; 3.8.4)</div>
+  </div>
+
+  <div class="grid g-1-2">
+    <div class="card">
+      <div class="card-h"><span class="card-title"><i class="ti ti-bell-ringing"></i>Status sistem</span></div>
+      <div class="pill-row" style="flex-direction:column; gap:10px;">
+        <div class="pill" style="width:100%; justify-content:space-between;"><span><span class="dotc" style="background:var(--teal); display:inline-block;"></span>&nbsp;Enkripsi data pelanggan</span><span class="badge teal">Aktif</span></div>
+        <div class="pill" style="width:100%; justify-content:space-between;"><span><span class="dotc" style="background:var(--teal); display:inline-block;"></span>&nbsp;Konsensimen pengguna tercatat</span><span class="badge teal">100%</span></div>
+        <div class="pill" style="width:100%; justify-content:space-between;"><span><span class="dotc" style="background:var(--amber); display:inline-block;"></span>&nbsp;Antrean tinjauan tim kepatuhan</span><span class="badge amber">3 kasus</span></div>
+        <div class="pill" style="width:100%; justify-content:space-between;"><span><span class="dotc" style="background:var(--red); display:inline-block;"></span>&nbsp;Percobaan akses anomali (IP asing)</span><span class="badge red">2 diblokir</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="card-title"><i class="ti ti-list-details"></i>Log transaksi terindikasi fraud (terbaru)</span></div>
+      <table>
+        <thead><tr><th>ID transaksi</th><th>Kota</th><th class="num">Nilai (Rp)</th><th>Alasan flag</th></tr></thead>
+        <tbody id="fraudLog">
+          <tr><td class="strong num">TRX-88231</td><td>Jakarta</td><td class="num">14.250.000</td><td><span class="badge red">Velocity tinggi</span></td></tr>
+          <tr><td class="strong num">TRX-88197</td><td>Medan</td><td class="num">8.900.000</td><td><span class="badge red">Kartu baru + alamat baru</span></td></tr>
+          <tr><td class="strong num">TRX-88154</td><td>Surabaya</td><td class="num">21.400.000</td><td><span class="badge amber">Pola tidak wajar</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footnote">
+    Dasbor operasional — mendukung pemantauan harian seperti status pesanan dan deteksi anomali transaksi (Bab 3.1.3.d &amp; 3.5.4). Notifikasi otomatis dipicu saat indikator melewati ambang batas yang ditetapkan tim manajemen risiko.
+  </div>
+
+</div>
+
+
+  </div>
+</div>
+
+<script>
+// Minimal stroke-based icon set (Tabler-style 24x24, stroke-width 2) — no external font needed.
+const ICONS = {
+'activity-heartbeat': '<path d="M3 12h4l2 5 4-14 2 9h6"/>',
+'alert-triangle': '<path d="M12 9v3M12 16h.01M10.6 4.3 3.5 17a1.8 1.8 0 0 0 1.6 2.7h13.8a1.8 1.8 0 0 0 1.6-2.7L13.4 4.3a1.8 1.8 0 0 0-3 0Z"/>',
+'arrow-down-right': '<path d="M7 7l10 10M9 17h8V9"/>',
+'arrow-up-right': '<path d="M7 17 17 7M9 7h8v8"/>',
+'bell-ringing': '<path d="M10 19a2 2 0 0 0 4 0M5 9a7 7 0 0 1 14 0c0 4 1.5 5 1.5 6.5H3.5C3.5 14 5 13 5 9ZM3 6l1.5-1.5M21 6l-1.5-1.5"/>',
+'building-store': '<path d="M4 9V5l1.5-3h13L20 5v4M4 9h16M4 9l.6 10.4A1.6 1.6 0 0 0 6.2 21h11.6a1.6 1.6 0 0 0 1.6-1.6L20 9M9 21v-5a3 3 0 0 1 6 0v5"/>',
+'calendar': '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+'chart-area-line': '<path d="M4 19h16M4 19V8l4 3 4-7 4 5 4-3v9"/>',
+'chart-line': '<path d="M4 19h16M4 16l4-5 4 3 5-7"/>',
+'clock': '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+'currency-dollar': '<path d="M16 8a3 3 0 0 0-3-2h-2a3 3 0 0 0 0 6h2a3 3 0 0 1 0 6h-2a3 3 0 0 1-3-2M12 4v2M12 18v2"/>',
+'database': '<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+'filter': '<path d="M4 5h16l-6 7.5V19l-4 2v-8.5Z"/>',
+'headset': '<path d="M4 13v-1a8 8 0 0 1 16 0v1M4 13a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h1v-6Zm16 0a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-1v-6ZM19 19v.5a3 3 0 0 1-3 3h-2"/>',
+'heart-handshake': '<path d="M12 6 9.5 4a3 3 0 0 0-4.2 4.2L12 15l6.7-6.8a3 3 0 0 0-4.2-4.2L12 6Z"/>',
+'layout-dashboard': '<rect x="4" y="4" width="7" height="9" rx="1"/><rect x="13" y="4" width="7" height="5" rx="1"/><rect x="13" y="11" width="7" height="9" rx="1"/><rect x="4" y="15" width="7" height="5" rx="1"/>',
+'list-details': '<path d="M5 6h2M5 12h2M5 18h2M11 6h8M11 12h8M11 18h8"/>',
+'map-2': '<path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2-6-2Z"/><path d="M9 4v14M15 6v14"/>',
+'map-pin': '<circle cx="12" cy="11" r="3"/><path d="M19 11c0 5-7 10-7 10s-7-5-7-10a7 7 0 0 1 14 0Z"/>',
+'mood-smile': '<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8 15a4 4 0 0 0 8 0"/>',
+'package': '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="M12 12 4 7.5M12 12l8-4.5M12 12v9"/>',
+'percentage': '<path d="M5 19 19 5M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>',
+'receipt': '<path d="M5 3v18l2-1.5L9 21l2-1.5L13 21l2-1.5L17 21l2-1.5L19 3l-2 1.5L15 3l-2 1.5L11 3 9 4.5 7 3Z"/><path d="M9 8h6M9 12h6"/>',
+'rosette-discount': '<circle cx="12" cy="12" r="8.5"/><path d="m9.5 9.5 5 5M9.5 14.5h.01M14.5 9.5h.01"/>',
+'server-2': '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>',
+'settings': '<circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.7 7.7 0 0 0 0-2l1.9-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-1.7-1l-.3-2.4h-4l-.3 2.4a7.6 7.6 0 0 0-1.7 1l-2.3-.9-2 3.4L4.6 11a7.7 7.7 0 0 0 0 2l-1.9 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 1.7 1l.3 2.4h4l.3-2.4a7.6 7.6 0 0 0 1.7-1l2.3.9 2-3.4Z"/>',
+'shield-check': '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/>',
+'shield-lock': '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><rect x="9.5" y="11" width="5" height="4" rx="1"/><path d="M11 11V9.5a1 1 0 0 1 2 0V11"/>',
+'shopping-cart': '<circle cx="8" cy="20" r="1"/><circle cx="17" cy="20" r="1"/><path d="M3 4h2l2.5 11.5a1.5 1.5 0 0 0 1.5 1.2h7.6a1.5 1.5 0 0 0 1.5-1.2L20 8H6"/>',
+'speakerphone': '<path d="M14 4v16M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1Z"/><path d="M18 9a3 3 0 0 1 0 6"/>',
+'target': '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5"/>',
+'target-arrow': '<circle cx="11" cy="13" r="7"/><circle cx="11" cy="13" r="3"/><path d="M14.5 9.5 20 4M16 4h4v4"/>',
+'trophy': '<path d="M8 4h8v5a4 4 0 0 1-8 0Zh8M8 4H5a2 2 0 0 0 0 4h.5M16 4h2.5a2 2 0 0 1 0 4H18M10 17h4M9 21h6M12 13v4"/>',
+'user-plus': '<circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3 2.5-5 6-5s6 2 6 5M17 8h4M19 6v4"/>',
+'user-x': '<circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3 2.5-5 6-5s6 2 6 5M16 7l4 4M20 7l-4 4"/>',
+'users': '<circle cx="8" cy="8" r="3"/><path d="M2 19c0-2.8 2.4-5 6-5s6 2.2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M14.5 14.2c2.7.4 4.5 2.2 4.5 4.8"/>',
+'users-group': '<circle cx="8" cy="8" r="3"/><path d="M2 19c0-2.8 2.4-5 6-5s6 2.2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M14.5 14.2c2.7.4 4.5 2.2 4.5 4.8"/>',
+'wallet': '<path d="M4 7h13a3 3 0 0 1 3 3v7a2 2 0 0 1-2 2H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><path d="M4 7l1-3h10l2 3M15 13h3"/>',
+'world': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/>',
+};
+function inlineIcon(name, size){
+  const d = ICONS[name] || '<circle cx="12" cy="12" r="9"/>';
+  const s = size || 'inherit';
+  return `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-3px">${d}</svg>`;
+}
+document.querySelectorAll('i.ti').forEach(el=>{
+  const cls = Array.from(el.classList).find(c=>c.startsWith('ti-'));
+  if(!cls) return;
+  const name = cls.replace('ti-','');
+  const cs = getComputedStyle(el);
+  const size = cs.fontSize || '18px';
+  el.outerHTML = inlineIcon(name, size);
+});
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('view-'+t.dataset.view).classList.add('active');
+  });
+});
+function tickClock(){
+  const d = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  document.getElementById('clockOut').textContent = pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+' WIB';
+}
+setInterval(tickClock, 1000); tickClock();
+
+/* ============ Pure-SVG charts (no external chart library needed) ============ */
+const fmtIDR = (v) => 'Rp ' + Number(v).toLocaleString('id-ID');
+const NS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs){
+  const el = document.createElementNS(NS, tag);
+  for(const k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+}
+
+/* --- Sparkline: small line+area, no axes --- */
+function sparkline(id, data, color){
+  const host = document.getElementById(id);
+  if(!host) return;
+  const w = 220, h = 36, pad = 3;
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = (max - min) || 1;
+  const stepX = (w - pad*2) / (data.length - 1);
+  const pts = data.map((v,i)=>{
+    const x = pad + i*stepX;
+    const y = pad + (h - pad*2) * (1 - (v - min)/range);
+    return [x,y];
+  });
+  const linePath = pts.map((p,i)=> (i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const areaPath = linePath + ` L${pts[pts.length-1][0].toFixed(1)},${h-pad} L${pts[0][0].toFixed(1)},${h-pad} Z`;
+  const svg = svgEl('svg', {viewBox:`0 0 ${w} ${h}`, width:'100%', height:'100%', preserveAspectRatio:'none'});
+  svg.appendChild(svgEl('path', {d:areaPath, fill:color, 'fill-opacity':'0.12', stroke:'none'}));
+  svg.appendChild(svgEl('path', {d:linePath, fill:'none', stroke:color, 'stroke-width':'2', 'stroke-linejoin':'round', 'stroke-linecap':'round'}));
+  const last = pts[pts.length-1];
+  svg.appendChild(svgEl('circle', {cx:last[0], cy:last[1], r:'2.6', fill:color}));
+  host.appendChild(svg);
+}
+sparkline('sparkGmv',   [310,322,318,335,340,352,361,358,372,380,401,487], '#F2B33D');
+sparkline('sparkConv',  [3.2,3.3,3.1,3.4,3.5,3.4,3.6,3.5,3.7,3.6,3.8,3.84], '#2DD4BF');
+sparkline('sparkClv',   [1.6,1.62,1.65,1.64,1.7,1.71,1.75,1.78,1.8,1.85,1.89,1.92], '#5B8DEF');
+sparkline('sparkChurn', [3.4,3.3,3.1,3.0,2.9,2.8,2.7,2.6,2.5,2.4,2.2,2.1], '#F25C54');
+
+/* --- GMV trend: line chart with axes, gridlines, point labels on hover-free static --- */
+function lineChart(id, labels, data, color, opts={}){
+  const host = document.getElementById(id);
+  if(!host) return;
+  const w = 720, h = 230;
+  const padL = 46, padR = 14, padT = 18, padB = 28;
+  const innerW = w - padL - padR, innerH = h - padT - padB;
+  const min = opts.min ?? Math.min(...data)*0.92;
+  const max = opts.max ?? Math.max(...data)*1.06;
+  const range = (max - min) || 1;
+  const stepX = innerW / (data.length - 1);
+  const xAt = i => padL + i*stepX;
+  const yAt = v => padT + innerH * (1 - (v - min)/range);
+
+  const svg = svgEl('svg', {viewBox:`0 0 ${w} ${h}`, width:'100%', height:'100%', preserveAspectRatio:'xMidYMid meet'});
+
+  const gridLines = 4;
+  for(let g=0; g<=gridLines; g++){
+    const gy = padT + innerH*(g/gridLines);
+    const val = max - (range*(g/gridLines));
+    svg.appendChild(svgEl('line', {x1:padL, x2:w-padR, y1:gy, y2:gy, stroke:'rgba(255,255,255,0.06)', 'stroke-width':'1'}));
+    const t = svgEl('text', {x:padL-10, y:gy+4, 'text-anchor':'end', fill:'#5C6B89', 'font-size':'11', 'font-family':'JetBrains Mono'});
+    t.textContent = Math.round(val) + (opts.unit||'');
+    svg.appendChild(t);
+  }
+
+  labels.forEach((lab,i)=>{
+    const t = svgEl('text', {x:xAt(i), y:h-8, 'text-anchor':'middle', fill:'#5C6B89', 'font-size':'11'});
+    t.textContent = lab;
+    svg.appendChild(t);
+  });
+
+  const pts = data.map((v,i)=>[xAt(i), yAt(v)]);
+  const linePath = pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const areaPath = linePath + ` L${pts[pts.length-1][0].toFixed(1)},${padT+innerH} L${pts[0][0].toFixed(1)},${padT+innerH} Z`;
+
+  svg.appendChild(svgEl('path', {d:areaPath, fill:color, 'fill-opacity':'0.10', stroke:'none'}));
+  svg.appendChild(svgEl('path', {d:linePath, fill:'none', stroke:color, 'stroke-width':'2.5', 'stroke-linejoin':'round', 'stroke-linecap':'round'}));
+
+  pts.forEach((p,i)=>{
+    const c = svgEl('circle', {cx:p[0], cy:p[1], r: i===pts.length-1 ? 4.5 : 3, fill:'#0B1220', stroke:color, 'stroke-width':'2'});
+    svg.appendChild(c);
+    const g = svgEl('g', {});
+    g.appendChild(svgEl('title', {})).textContent = labels[i]+': '+(opts.fmt? opts.fmt(data[i]) : data[i]);
+    g.appendChild(c);
+    svg.appendChild(g);
+  });
+
+  host.appendChild(svg);
+}
+lineChart('gmvTrend',
+  ['Jul','Ags','Sep','Okt','Nov','Des','Jan','Feb','Mar','Apr','Mei','Jun'],
+  [312,322,318,335,340,352,361,358,372,380,401,487],
+  '#F2B33D', { unit:'M', fmt:(v)=>'Rp '+v+' M' }
+);
+
+/* --- Horizontal bar chart (ROAS) --- */
+function hBarChart(id, labels, data, colors, opts={}){
+  const host = document.getElementById(id);
+  if(!host) return;
+  const w = 720, rowH = 38, padL = 130, padR = 50, padTop = 8;
+  const h = rowH*labels.length + padTop*2;
+  const max = opts.max ?? Math.max(...data)*1.15;
+  const innerW = w - padL - padR;
+  const svg = svgEl('svg', {viewBox:`0 0 ${w} ${h}`, width:'100%', height:'100%', preserveAspectRatio:'xMidYMid meet'});
+  labels.forEach((lab,i)=>{
+    const y = padTop + i*rowH;
+    const barW = innerW * (data[i]/max);
+    const lt = svgEl('text', {x:padL-12, y:y+rowH/2+4, 'text-anchor':'end', fill:'#9AA8C2', 'font-size':'12.5'});
+    lt.textContent = lab;
+    svg.appendChild(lt);
+    svg.appendChild(svgEl('rect', {x:padL, y:y+6, width:innerW, height:rowH-16, fill:'rgba(255,255,255,0.045)', rx:4}));
+    svg.appendChild(svgEl('rect', {x:padL, y:y+6, width:Math.max(barW,2), height:rowH-16, fill:colors[i % colors.length], rx:4}));
+    const vt = svgEl('text', {x:padL+barW+10, y:y+rowH/2+4, fill:'#E8EDF5', 'font-size':'12.5', 'font-family':'JetBrains Mono', 'font-weight':'600'});
+    vt.textContent = (opts.fmt? opts.fmt(data[i]) : data[i]);
+    svg.appendChild(vt);
+  });
+  host.appendChild(svg);
+}
+hBarChart('roasChart',
+  ['Paid search','Marketplace ads','Social ads','Affiliate','Email'],
+  [6.1,5.4,4.6,4.0,3.2],
+  ['#F2B33D','#2DD4BF','#5B8DEF','#8B7FD1','#5C6B89'],
+  { fmt:(v)=>String(v).replace('.', ',')+'x' }
+);
+
+/* --- Donut chart (customer segmentation) --- */
+function donutChart(id, legendId, labels, data, colors){
+  const host = document.getElementById(id);
+  if(!host) return;
+  const size = 196, cx = size/2, cy = size/2, r = 78, stroke = 26;
+  const total = data.reduce((a,b)=>a+b,0);
+  const svg = svgEl('svg', {viewBox:`0 0 ${size} ${size}`, width:'100%', height:'100%'});
+  const circumference = 2*Math.PI*r;
+  let offset = 0;
+  data.forEach((v,i)=>{
+    const frac = v/total;
+    const len = circumference*frac;
+    const circle = svgEl('circle', {
+      cx, cy, r, fill:'none', stroke:colors[i % colors.length], 'stroke-width':stroke,
+      'stroke-dasharray':`${len} ${circumference-len}`,
+      'stroke-dashoffset': (-offset).toFixed(2),
+      transform:`rotate(-90 ${cx} ${cy})`
+    });
+    svg.appendChild(circle);
+    offset += len;
+  });
+  const centerLabel = svgEl('text', {x:cx, y:cy-3, 'text-anchor':'middle', fill:'#E8EDF5', 'font-size':'22', 'font-family':'JetBrains Mono', 'font-weight':'700'});
+  centerLabel.textContent = total;
+  svg.appendChild(centerLabel);
+  const centerSub = svgEl('text', {x:cx, y:cy+15, 'text-anchor':'middle', fill:'#5C6B89', 'font-size':'10.5'});
+  centerSub.textContent = 'segmen %';
+  svg.appendChild(centerSub);
+  host.appendChild(svg);
+
+  const legend = document.getElementById(legendId);
+  if(legend){
+    labels.forEach((lab,i)=>{
+      const item = document.createElement('span');
+      item.style.display = 'flex'; item.style.alignItems = 'center'; item.style.gap = '6px';
+      item.innerHTML = `<span style="width:9px;height:9px;border-radius:2px;background:${colors[i % colors.length]};display:inline-block;"></span>${lab} ${data[i]}%`;
+      legend.appendChild(item);
+    });
+  }
+}
+donutChart('segDonut', 'segLegend',
+  ['Pelanggan setia','Reguler','Baru','Berisiko churn'],
+  [34,41,18,7],
+  ['#F2B33D','#5B8DEF','#2DD4BF','#F25C54']
+);
+
+/* ============ Live transaction ticker (operational) ============ */
+const cities = ['Jakarta','Surabaya','Bandung','Medan','Makassar','Denpasar','Semarang','Palembang'];
+const cats = ['Elektronik','Fesyen','Rumah tangga','Kesehatan','Makanan','Otomotif','Olahraga'];
+let trxCounter = 88240;
+function randTrx(){
+  trxCounter++;
+  const amt = Math.round((30000 + Math.random()*4500000)/1000)*1000;
+  const isFlag = Math.random() < 0.045;
+  return {
+    id:'TRX-'+trxCounter,
+    city:cities[Math.floor(Math.random()*cities.length)],
+    cat:cats[Math.floor(Math.random()*cats.length)],
+    amt, flag:isFlag
+  };
+}
+const tickerBody = document.getElementById('tickerBody');
+function pushTrx(){
+  const t = randTrx();
+  const row = document.createElement('div');
+  row.className = 'ticker-row';
+  row.innerHTML = `
+    <span class="t-id">${t.id}</span>
+    <span class="t-city">${t.city}</span>
+    <span class="t-cat">${t.cat}</span>
+    <span class="t-amt">${fmtIDR(t.amt)}</span>
+    <span class="t-flag">${t.flag ? '<span class=\"badge red\">Flag</span>' : '<span class=\"badge teal\">OK</span>'}</span>
+  `;
+  tickerBody.prepend(row);
+  while(tickerBody.children.length > 7){ tickerBody.removeChild(tickerBody.lastChild); }
+}
+for(let i=0;i<6;i++) pushTrx();
+setInterval(pushTrx, 2200);
+
+/* KPI counters ticking up gently to feel alive */
+const ordersEl = document.getElementById('kpiOrders');
+let orderCount = 18402;
+setInterval(()=>{
+  orderCount += Math.floor(Math.random()*4);
+  if(ordersEl) ordersEl.textContent = orderCount.toLocaleString('id-ID');
+}, 3000);
+
+</script>
+
+</body>
+</html>
